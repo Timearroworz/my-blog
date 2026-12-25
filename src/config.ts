@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "时箭的博客",
-	subtitle: "你可以忘记大多数的赞美，但你永远不会忘记在最糟糕的一天里，那个你真正需要的鼓励。",
+	subtitle: "You can forget most compliments, but you never forget the one you needed on your worst day.",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
 		hue: 250, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
