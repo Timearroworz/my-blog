@@ -1,9 +1,25 @@
 # About
-This is the demo site for [Fuwari](https://github.com/saicaca/fuwari).
+
+这里是 **Chrono 时箭** 的自留地。
+
+建这个博客没什么宏大的目标，主要是想在碎片化的互联网里留一块完全属于自己的地方，用来整理思绪、存点笔记，顺便对抗一下这个虚无嘈杂的时代。
+## 这里会写什么
+- 学习与折腾过程中的笔记、踩坑记录
+- 读过的书、玩过的游戏与随想
+- 一些没地方放的日常碎片
+  
+## 关键词
+- 正在探索的方向：哲学 心理学 面向生活方面的技术 
+- 业余爱好：天文学 行星大气研究 密码学
+- 常驻阵地：Telegram 或者也可以用邮件联系我
+
+## 找到我
+如果你对某篇文章有想法，或者想说悄悄话，欢迎随时发邮件交流：`chrono@aster.cx`。
+
+## 关于本站
+
+本站基于 Astro 与 Fuwari 主题构建：
+
+::github{repo="Timearroworz/my-blog"}
 
 ::github{repo="saicaca/fuwari"}
-
-> ### Sources of images used in this site
-> - [Unsplash](https://unsplash.com/)
-> - [星と少女](https://www.pixiv.net/artworks/108916539) by [Stella](https://www.pixiv.net/users/93273965)
-> - [Rabbit - v1.4 Showcase](https://civitai.com/posts/586908) by [Rabbit_YourMajesty](https://civitai.com/user/Rabbit_YourMajesty)
