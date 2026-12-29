@@ -43,6 +43,14 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		{
+			name: "近况",
+			url: "/now/",
+		},
+		{
+			name: "友链",
+			url: "/friends/",
+		},
 		LinkPreset.About,
 	],
 };
