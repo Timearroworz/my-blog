@@ -1,14 +1,332 @@
 ---
-import ArchivePanel from "@components/ArchivePanel.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getSortedPostsList } from "../utils/content-utils";
+---
+import { statusList } from "../data/status";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { getSortedPosts } from "../utils/content-utils";
+import { getPostUrlBySlug } from "../utils/url-utils";
 
-const sortedPostsList = await getSortedPostsList();
+interface TimelineItem {
+	type: "post" | "status";
+	date: Date;
+	year: number;
+	mmdd: string;
+	title?: string;
+	content?: string;
+	url?: string;
+	tags: string[];
+	category: string;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const toMMDD = (d: Date) => `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+const posts = await getSortedPosts();
+
+const postItems: TimelineItem[] = posts.map((post) => {
+	const d = new Date(post.data.published);
+	const slug =
+		"slug" in post && typeof post.slug === "string" ? post.slug : post.id;
+	return {
+		type: "post",
+		date: d,
+		year: d.getFullYear(),
+		mmdd: toMMDD(d),
+		title: post.data.title,
+		url: getPostUrlBySlug(slug),
+		tags: post.data.tags ?? [],
+		category: post.data.category ?? "",
+	};
+});
+
+const statusItems: TimelineItem[] = statusList.map((item) => {
+	const [y, m, day] = item.date.split("-").map(Number);
+	const d = new Date(y, m - 1, day);
+	return {
+		type: "status",
+		date: d,
+		year: y,
+		mmdd: `${pad(m)}-${pad(day)}`,
+		content: item.content,
+		tags: [item.tag || "近况"],
+		category: "",
+	};
+});
+
+const allItems = [...postItems, ...statusItems].sort(
+	(a, b) => b.date.getTime() - a.date.getTime(),
+);
+
+const groupMap = new Map<number, TimelineItem[]>();
+for (const item of allItems) {
+	const list = groupMap.get(item.year) ?? [];
+	list.push(item);
+	groupMap.set(item.year, list);
+}
+
+const groups = Array.from(groupMap.entries())
+	.sort((a, b) => b[0] - a[0])
+	.map(([year, items]) => ({
+		year,
+		items,
+		postCount: items.filter((i) => i.type === "post").length,
+		statusCount: items.filter((i) => i.type === "status").length,
+	}));
+
+function formatCount(postCount: number, statusCount: number) {
+	const parts: string[] = [];
+	if (postCount > 0) parts.push(`${postCount} 篇文章`);
+	if (statusCount > 0) parts.push(`${statusCount} 条近况`);
+	return parts.join(" · ");
+}
 ---
 
-<MainGridLayout title={i18n(I18nKey.archive)}>
-    <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
+<MainGridLayout title="时间线" description="文章归档与近况记录">
+	<div id="timeline-root" class="card-base px-6 sm:px-8 py-6">
+		<!-- 顶部筛选按钮 -->
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					data-filter-btn="all"
+					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-[var(--primary)] text-white cursor-pointer"
+				>
+					全部
+				</button>
+				<button
+					type="button"
+					data-filter-btn="post"
+					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 hover:text-black/90 dark:hover:text-white/90 cursor-pointer"
+				>
+					文章
+				</button>
+				<button
+					type="button"
+					data-filter-btn="status"
+					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 hover:text-black/90 dark:hover:text-white/90 cursor-pointer"
+				>
+					近况
+				</button>
+			</div>
+
+			<div
+				id="timeline-filter-notice"
+				class="hidden items-center gap-2 text-xs px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70"
+			>
+				<span id="timeline-filter-text"></span>
+				<a href="/archive/" class="text-[var(--primary)] hover:underline">清除</a>
+			</div>
+		</div>
+
+		<!-- 年份分组时间线 -->
+		{groups.map((group) => (
+			<div data-year-group class="mb-2 last:mb-0">
+				<!-- 年份行 -->
+				<div class="flex flex-row w-full items-center h-14">
+					<div class="w-[18%] sm:w-[14%] md:w-[10%] text-2xl font-bold text-right text-black/90 dark:text-white/90 shrink-0">
+						{group.year}
+					</div>
+					<div class="w-[12%] sm:w-[10%] relative flex justify-center items-center h-full shrink-0">
+						<div class="w-0 border-l-2 border-dashed border-black/15 dark:border-white/15 absolute top-[calc(50%+7px)] bottom-0 left-1/2 -translate-x-1/2"></div>
+						<div class="h-3 w-3 rounded-full outline outline-2 outline-[var(--primary)] bg-transparent z-10"></div>
+					</div>
+					<div
+						data-year-count
+						class="w-[70%] sm:w-[76%] md:w-[80%] text-left text-sm text-black/50 dark:text-white/50"
+					>
+						{formatCount(group.postCount, group.statusCount)}
+					</div>
+				</div>
+
+				<!-- 条目行 -->
+				{group.items.map((item, idx) => {
+					const isLast = idx === group.items.length - 1;
+					const lineClass = isLast ? "h-[1.35rem]" : "bottom-0";
+					return item.type === "post" ? (
+						<a
+							href={item.url}
+							data-timeline-item
+							data-type="post"
+							data-tags={JSON.stringify(item.tags)}
+							data-category={item.category}
+							class="group flex flex-row w-full items-stretch rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition no-underline"
+						>
+							<div class="w-[18%] sm:w-[14%] md:w-[10%] text-sm text-right text-black/50 dark:text-white/50 py-2.5 shrink-0">
+								{item.mmdd}
+							</div>
+							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.05rem] shrink-0">
+								<div class={`w-0 border-l-2 border-dashed border-black/15 dark:border-white/15 absolute top-0 left-1/2 -translate-x-1/2 ${lineClass}`}></div>
+								<div class="h-1.5 w-1.5 rounded-full bg-black/40 dark:bg-white/40 group-hover:h-4 group-hover:bg-[var(--primary)] transition-all z-10"></div>
+							</div>
+							<div class="w-[70%] sm:w-[76%] md:w-[80%] flex items-baseline justify-between gap-3 py-2.5 pr-3 min-w-0">
+								<span class="font-bold text-black/90 dark:text-white/90 group-hover:text-[var(--primary)] transition truncate">
+									{item.title}
+								</span>
+								{item.tags.length > 0 && (
+									<span class="hidden sm:inline text-xs text-black/40 dark:text-white/40 shrink-0">
+										{item.tags.map((t) => `#${t}`).join(" ")}
+									</span>
+								)}
+							</div>
+						</a>
+					) : (
+						<div
+							data-timeline-item
+							data-type="status"
+							data-tags={JSON.stringify(item.tags)}
+							data-category=""
+							class="flex flex-row w-full items-stretch"
+						>
+							<div class="w-[18%] sm:w-[14%] md:w-[10%] text-sm text-right text-black/50 dark:text-white/50 py-2.5 shrink-0">
+								{item.mmdd}
+							</div>
+							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.0rem] shrink-0">
+								<div class={`w-0 border-l-2 border-dashed border-black/15 dark:border-white/15 absolute top-0 left-1/2 -translate-x-1/2 ${lineClass}`}></div>
+								<div class="h-2 w-2 rounded-full bg-[var(--primary)] z-10"></div>
+							</div>
+							<div class="w-[70%] sm:w-[76%] md:w-[80%] flex items-start justify-between gap-3 py-2.5 pr-3 min-w-0">
+								<div class="text-sm leading-6 text-black/75 dark:text-white/75 whitespace-pre-line break-words">
+									{item.content}
+								</div>
+								<span class="hidden sm:inline text-xs text-[var(--primary)]/80 shrink-0 mt-0.5">
+									{item.tags.map((t) => `#${t}`).join(" ")}
+								</span>
+							</div>
+						</div>
+					);
+				})}
+			</div>
+		))}
+
+		<div
+			id="timeline-empty"
+			class="hidden py-10 text-center text-sm text-black/50 dark:text-white/50"
+		>
+			暂无符合条件的记录
+		</div>
+	</div>
 </MainGridLayout>
+
+<script is:inline>
+	(function () {
+		function formatCount(posts, statuses) {
+			const parts = [];
+			if (posts > 0) parts.push(`${posts} 篇文章`);
+			if (statuses > 0) parts.push(`${statuses} 条近况`);
+			return parts.join(" · ");
+		}
+
+		let activeFilter = "all";
+
+		function applyFilter() {
+			const root = document.getElementById("timeline-root");
+			if (!root) return;
+
+			const params = new URLSearchParams(window.location.search);
+			const urlTags = params.getAll("tag").filter(Boolean);
+			const urlCat = params.get("category") || "";
+			const uncategorized = params.has("uncategorized");
+
+			const notice = root.querySelector("#timeline-filter-notice");
+			const noticeText = root.querySelector("#timeline-filter-text");
+			if (notice && noticeText) {
+				const labels = [];
+				if (urlTags.length > 0) {
+					labels.push(`标签：${urlTags.map((t) => `#${t}`).join("、")}`);
+				}
+				if (urlCat) labels.push(`分类：${urlCat}`);
+				if (uncategorized) labels.push("未分类");
+				if (labels.length > 0) {
+					noticeText.textContent = labels.join(" · ");
+					notice.classList.remove("hidden");
+					notice.classList.add("flex");
+				} else {
+					notice.classList.add("hidden");
+					notice.classList.remove("flex");
+				}
+			}
+
+			root.querySelectorAll("[data-filter-btn]").forEach((btn) => {
+				const val = btn.getAttribute("data-filter-btn");
+				const isActive = val === activeFilter;
+				btn.classList.toggle("bg-[var(--primary)]", isActive);
+				btn.classList.toggle("text-white", isActive);
+				btn.classList.toggle("bg-black/5", !isActive);
+				btn.classList.toggle("dark:bg-white/10", !isActive);
+				btn.classList.toggle("text-black/60", !isActive);
+				btn.classList.toggle("dark:text-white/60", !isActive);
+			});
+
+			root.querySelectorAll("[data-year-group]").forEach((group) => {
+				let postCount = 0;
+				let statusCount = 0;
+
+				group.querySelectorAll("[data-timeline-item]").forEach((el) => {
+					const type = el.getAttribute("data-type");
+					const itemTags = JSON.parse(el.getAttribute("data-tags") || "[]");
+					const itemCat = el.getAttribute("data-category") || "";
+
+					let match = activeFilter === "all" || type === activeFilter;
+					if (match && urlTags.length > 0) {
+						match = urlTags.every((t) => itemTags.includes(t));
+					}
+					if (match && urlCat) {
+						match = itemCat === urlCat;
+					}
+					if (match && uncategorized) {
+						match = type === "post" && itemCat === "";
+					}
+
+					el.classList.toggle("hidden", !match);
+					el.classList.toggle("flex", match);
+					if (match) {
+						if (type === "post") postCount++;
+						else statusCount++;
+					}
+				});
+
+				const total = postCount + statusCount;
+				group.classList.toggle("hidden", total === 0);
+				const countEl = group.querySelector("[data-year-count]");
+				if (countEl) countEl.textContent = formatCount(postCount, statusCount);
+			});
+
+			const emptyEl = root.querySelector("#timeline-empty");
+			if (emptyEl) {
+				const hasVisible =
+					root.querySelector("[data-year-group]:not(.hidden)") !== null;
+				emptyEl.classList.toggle("hidden", hasVisible);
+			}
+		}
+
+		if (!window.__timelineInitialized) {
+			window.__timelineInitialized = true;
+
+			document.addEventListener("click", (e) => {
+				const btn =
+					e.target instanceof Element
+						? e.target.closest("[data-filter-btn]")
+						: null;
+				if (!btn) return;
+				activeFilter = btn.getAttribute("data-filter-btn") || "all";
+				applyFilter();
+			});
+
+			const bindSwup = () => {
+				if (window.swup && window.swup.hooks) {
+					window.swup.hooks.on("page:view", () => {
+						activeFilter = "all";
+						applyFilter();
+					});
+				}
+			};
+			if (window.swup && window.swup.hooks) {
+				bindSwup();
+			} else {
+				document.addEventListener("swup:enable", bindSwup);
+			}
+		}
+
+		applyFilter();
+	})();
+</script>
 
