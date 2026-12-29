@@ -4,9 +4,4 @@ export interface StatusItem {
 	tag?: string; // 可选，不填默认显示“近况”
 }
 
-export const statusList: StatusItem[] = [
-	{
-		date: "2026-12-29",
-		content: "把博客的归档和近况合并成了时间线，以后长文和随手记的动态都在这里按时间排。",
-	},
-];
+export const statusList: StatusItem[] = [];
