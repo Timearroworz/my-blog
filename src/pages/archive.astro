@@ -46,7 +46,7 @@ const statusItems: TimelineItem[] = statusList.map((item) => {
 		year: y,
 		mmdd: `${pad(m)}-${pad(day)}`,
 		content: item.content,
-		tags: [item.tag || "近况"],
+		tags: item.tag ? [item.tag] : [],
 		category: "",
 	};
 });
@@ -67,53 +67,19 @@ const groups = Array.from(groupMap.entries())
 	.map(([year, items]) => ({
 		year,
 		items,
-		postCount: items.filter((i) => i.type === "post").length,
-		statusCount: items.filter((i) => i.type === "status").length,
+		count: items.length,
 	}));
-
-function formatCount(postCount: number, statusCount: number) {
-	const parts: string[] = [];
-	if (postCount > 0) parts.push(`${postCount} 篇文章`);
-	if (statusCount > 0) parts.push(`${statusCount} 条近况`);
-	return parts.join(" · ");
-}
 ---
 
 <MainGridLayout title="时间线" description="文章归档与近况记录">
 	<div id="timeline-root" class="card-base px-6 sm:px-8 py-6">
-		<!-- 顶部筛选按钮 -->
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-			<div class="flex items-center gap-2">
-				<button
-					type="button"
-					data-filter-btn="all"
-					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-[var(--primary)] text-white cursor-pointer"
-				>
-					全部
-				</button>
-				<button
-					type="button"
-					data-filter-btn="post"
-					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 hover:text-black/90 dark:hover:text-white/90 cursor-pointer"
-				>
-					文章
-				</button>
-				<button
-					type="button"
-					data-filter-btn="status"
-					class="px-3 py-1 rounded-lg text-sm font-medium transition bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 hover:text-black/90 dark:hover:text-white/90 cursor-pointer"
-				>
-					近况
-				</button>
-			</div>
-
-			<div
-				id="timeline-filter-notice"
-				class="hidden items-center gap-2 text-xs px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70"
-			>
-				<span id="timeline-filter-text"></span>
-				<a href="/archive/" class="text-[var(--primary)] hover:underline">清除</a>
-			</div>
+		<!-- 仅在通过标签/分类链接跳转筛选时显示 -->
+		<div
+			id="timeline-filter-notice"
+			class="hidden items-center justify-between gap-2 text-xs px-3 py-1.5 mb-3 rounded-lg bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70"
+		>
+			<span id="timeline-filter-text"></span>
+			<a href="/archive/" class="text-[var(--primary)] hover:underline shrink-0">清除</a>
 		</div>
 
 		<!-- 年份分组时间线 -->
@@ -132,14 +98,14 @@ function formatCount(postCount: number, statusCount: number) {
 						data-year-count
 						class="w-[70%] sm:w-[76%] md:w-[80%] text-left text-sm text-black/50 dark:text-white/50"
 					>
-						{formatCount(group.postCount, group.statusCount)}
+						{group.count} 条记录
 					</div>
 				</div>
 
 				<!-- 条目行 -->
 				{group.items.map((item, idx) => {
 					const isLast = idx === group.items.length - 1;
-					const lineClass = isLast ? "h-[1.35rem]" : "bottom-0";
+					const lineClass = isLast ? "h-[1.3rem]" : "bottom-0";
 					return item.type === "post" ? (
 						<a
 							href={item.url}
@@ -152,7 +118,7 @@ function formatCount(postCount: number, statusCount: number) {
 							<div class="w-[18%] sm:w-[14%] md:w-[10%] text-sm text-right text-black/50 dark:text-white/50 py-2.5 shrink-0">
 								{item.mmdd}
 							</div>
-							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.05rem] shrink-0">
+							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.1rem] shrink-0">
 								<div class={`w-0 border-l-2 border-dashed border-black/15 dark:border-white/15 absolute top-0 left-1/2 -translate-x-1/2 ${lineClass}`}></div>
 								<div class="h-1.5 w-1.5 rounded-full bg-black/40 dark:bg-white/40 group-hover:h-4 group-hover:bg-[var(--primary)] transition-all z-10"></div>
 							</div>
@@ -178,17 +144,19 @@ function formatCount(postCount: number, statusCount: number) {
 							<div class="w-[18%] sm:w-[14%] md:w-[10%] text-sm text-right text-black/50 dark:text-white/50 py-2.5 shrink-0">
 								{item.mmdd}
 							</div>
-							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.0rem] shrink-0">
+							<div class="w-[12%] sm:w-[10%] relative flex justify-center pt-[1.1rem] shrink-0">
 								<div class={`w-0 border-l-2 border-dashed border-black/15 dark:border-white/15 absolute top-0 left-1/2 -translate-x-1/2 ${lineClass}`}></div>
-								<div class="h-2 w-2 rounded-full bg-[var(--primary)] z-10"></div>
+								<div class="h-1.5 w-1.5 rounded-full bg-black/40 dark:bg-white/40 z-10"></div>
 							</div>
 							<div class="w-[70%] sm:w-[76%] md:w-[80%] flex items-start justify-between gap-3 py-2.5 pr-3 min-w-0">
-								<div class="text-sm leading-6 text-black/75 dark:text-white/75 whitespace-pre-line break-words">
+								<div class="text-sm leading-6 text-black/80 dark:text-white/80 whitespace-pre-line break-words">
 									{item.content}
 								</div>
-								<span class="hidden sm:inline text-xs text-[var(--primary)]/80 shrink-0 mt-0.5">
-									{item.tags.map((t) => `#${t}`).join(" ")}
-								</span>
+								{item.tags.length > 0 && (
+									<span class="hidden sm:inline text-xs text-black/40 dark:text-white/40 shrink-0 mt-0.5">
+										{item.tags.map((t) => `#${t}`).join(" ")}
+									</span>
+								)}
 							</div>
 						</div>
 					);
@@ -207,15 +175,6 @@ function formatCount(postCount: number, statusCount: number) {
 
 <script is:inline>
 	(function () {
-		function formatCount(posts, statuses) {
-			const parts = [];
-			if (posts > 0) parts.push(`${posts} 篇文章`);
-			if (statuses > 0) parts.push(`${statuses} 条近况`);
-			return parts.join(" · ");
-		}
-
-		let activeFilter = "all";
-
 		function applyFilter() {
 			const root = document.getElementById("timeline-root");
 			if (!root) return;
@@ -244,28 +203,16 @@ function formatCount(postCount: number, statusCount: number) {
 				}
 			}
 
-			root.querySelectorAll("[data-filter-btn]").forEach((btn) => {
-				const val = btn.getAttribute("data-filter-btn");
-				const isActive = val === activeFilter;
-				btn.classList.toggle("bg-[var(--primary)]", isActive);
-				btn.classList.toggle("text-white", isActive);
-				btn.classList.toggle("bg-black/5", !isActive);
-				btn.classList.toggle("dark:bg-white/10", !isActive);
-				btn.classList.toggle("text-black/60", !isActive);
-				btn.classList.toggle("dark:text-white/60", !isActive);
-			});
-
 			root.querySelectorAll("[data-year-group]").forEach((group) => {
-				let postCount = 0;
-				let statusCount = 0;
+				let count = 0;
 
 				group.querySelectorAll("[data-timeline-item]").forEach((el) => {
 					const type = el.getAttribute("data-type");
 					const itemTags = JSON.parse(el.getAttribute("data-tags") || "[]");
 					const itemCat = el.getAttribute("data-category") || "";
 
-					let match = activeFilter === "all" || type === activeFilter;
-					if (match && urlTags.length > 0) {
+					let match = true;
+					if (urlTags.length > 0) {
 						match = urlTags.every((t) => itemTags.includes(t));
 					}
 					if (match && urlCat) {
@@ -277,16 +224,12 @@ function formatCount(postCount: number, statusCount: number) {
 
 					el.classList.toggle("hidden", !match);
 					el.classList.toggle("flex", match);
-					if (match) {
-						if (type === "post") postCount++;
-						else statusCount++;
-					}
+					if (match) count++;
 				});
 
-				const total = postCount + statusCount;
-				group.classList.toggle("hidden", total === 0);
+				group.classList.toggle("hidden", count === 0);
 				const countEl = group.querySelector("[data-year-count]");
-				if (countEl) countEl.textContent = formatCount(postCount, statusCount);
+				if (countEl) countEl.textContent = `${count} 条记录`;
 			});
 
 			const emptyEl = root.querySelector("#timeline-empty");
@@ -299,23 +242,9 @@ function formatCount(postCount: number, statusCount: number) {
 
 		if (!window.__timelineInitialized) {
 			window.__timelineInitialized = true;
-
-			document.addEventListener("click", (e) => {
-				const btn =
-					e.target instanceof Element
-						? e.target.closest("[data-filter-btn]")
-						: null;
-				if (!btn) return;
-				activeFilter = btn.getAttribute("data-filter-btn") || "all";
-				applyFilter();
-			});
-
 			const bindSwup = () => {
 				if (window.swup && window.swup.hooks) {
-					window.swup.hooks.on("page:view", () => {
-						activeFilter = "all";
-						applyFilter();
-					});
+					window.swup.hooks.on("page:view", applyFilter);
 				}
 			};
 			if (window.swup && window.swup.hooks) {
@@ -328,4 +257,3 @@ function formatCount(postCount: number, statusCount: number) {
 		applyFilter();
 	})();
 </script>
-
