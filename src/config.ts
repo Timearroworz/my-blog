@@ -62,6 +62,16 @@ export const profileConfig: ProfileConfig = {
 			icon: "fa6-solid:envelope",
 			url: "mailto:chrono@aster.cx",
 		},
+	    {
+			name: "Telegram",
+			icon: "fa6-brands:telegram",
+			url: "https://t.me/Timearrowbot",
+		},
+		{
+			name: "Matrix",
+			icon: "fa6-solid:comments",
+			url: "https://matrix.to/#/@timearrow:chat.lomia.uk",
+		},
 	],
 };
 
