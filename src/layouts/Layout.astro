@@ -81,13 +81,13 @@ const bannerOffset =
 		<title>{pageTitle}</title>
 
 		<meta charset="UTF-8" />
-		<meta name="description" content={description || pageTitle}>
-		<meta name="author" content={profileConfig.name}>
+        <meta name="description" content={description || "Face the Sin, Save the E.G.O."} />
+        <meta name="author" content={profileConfig.name}>
 
-		<meta property="og:site_name" content={siteConfig.title} />
-		<meta property="og:url" content={Astro.url}>
-		<meta property="og:title" content={title || siteConfig.subtitle} />
-		<meta property="og:description" content={description || pageTitle}>
+        <meta property="og:site_name" content="chrono drift" />
+        <meta property="og:url" content={Astro.url}>
+        <meta property="og:title" content={title || siteConfig.subtitle} />
+        <meta property="og:description" content={description || "Face the Sin, Save the E.G.O."} />
 		{setOGTypeArticle ? (
         <meta property="og:type" content="article" />
         ) : (
