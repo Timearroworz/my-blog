@@ -1,0 +1,70 @@
+---
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+
+interface Friend {
+	name: string;
+	url: string;
+	desc: string;
+	avatar?: string;
+}
+
+const friends: Friend[] = [
+	{
+		name: "示例小站",
+		url: "https://example.com",
+		desc: "一行简短的站点介绍（加上真实友链后替换或删掉这项）",
+		avatar: "",
+	},
+];
+---
+<MainGridLayout title="友链" description="一些会常去看看的小站与同好">
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+		<div class="card-base z-10 px-9 py-6 relative w-full">
+			<h1 class="text-2xl font-bold mb-2 text-black/90 dark:text-white/90">友链</h1>
+			<p class="text-sm text-black/60 dark:text-white/60 mb-6">
+				随缘收录一些自己平时会打开看的小站。
+			</p>
+
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				{friends.map((friend) => (
+					<a
+						href={friend.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="group flex items-center gap-4 p-4 rounded-xl border border-black/10 dark:border-white/10 hover:border-[var(--primary)] transition-colors no-underline"
+					>
+						{friend.avatar ? (
+							<img
+								src={friend.avatar}
+								alt={friend.name}
+								loading="lazy"
+								class="w-12 h-12 rounded-full object-cover shrink-0"
+							/>
+						) : (
+							<div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70 font-bold">
+								{friend.name.slice(0, 1)}
+							</div>
+						)}
+						<div class="min-w-0">
+							<div class="font-bold text-black/90 dark:text-white/90 group-hover:text-[var(--primary)] transition-colors truncate">
+								{friend.name}
+							</div>
+							<div class="text-sm text-black/60 dark:text-white/60 truncate mt-0.5">
+								{friend.desc}
+							</div>
+						</div>
+					</a>
+				))}
+			</div>
+
+			<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10 text-sm text-black/70 dark:text-white/70 space-y-2">
+				<h2 class="text-base font-bold text-black/90 dark:text-white/90">交换友链</h2>
+				<p>欢迎通过侧边栏的邮件或 Telegram / Matrix 联系，附上站点名称、链接、简介和头像地址即可。</p>
+				<p>
+					本站信息：<strong class="text-black/90 dark:text-white/90">Chrono Drift</strong> · Rotspire Chronicle ·{" "}
+					<code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-xs">https://chrono-blog.vercel.app/</code>
+				</p>
+			</div>
+		</div>
+	</div>
+</MainGridLayout>
