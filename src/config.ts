@@ -41,16 +41,22 @@ export const siteConfig: SiteConfig = {
 
 export const navBarConfig: NavBarConfig = {
 	links: [
-		LinkPreset.Home,
 		{
-			name: "时间线",
+			name: "HOME",
+			url: "/",
+		},
+		{
+			name: "POSTS",
 			url: "/archive/",
 		},
 		{
-			name: "友链",
+			name: "FRIENDS",
 			url: "/friends/",
 		},
-		LinkPreset.About,
+		{
+			name: "ABOUT",
+			url: "/about/",
+		},
 	],
 };
 
