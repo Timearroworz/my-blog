@@ -147,22 +147,16 @@ const bannerOffset =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 <style is:global>
-	/* 首页也隐藏「分类」和「标签」两张卡片（已移至 Posts 页） */
-	#sidebar-sticky,
-	widget-layout[data-id="categories"],
-	widget-layout[data-id="tags"] {
+	/* 全站（包括首页）隐藏左侧边栏，个人资料与分类/标签已分别移至 About 和 Posts */
+	#sidebar {
 		display: none !important;
 	}
-	/* 仅首页保留个人资料卡；文章页、Posts、About、Friends 等非首页隐藏整个侧边栏 */
-	body:not(.lg\:is-home) #sidebar {
-		display: none !important;
-	}
-	/* 桌面端非首页改为单列布局，防止主内容被挤进左侧窄列或页脚错位 */
+	/* 桌面端全站改为单列布局，防止首页或内页留出左侧空列 */
 	@media (min-width: 1024px) {
-		body:not(.lg\:is-home) #main-grid {
+		#main-grid {
 			grid-template-columns: minmax(0, 1fr) !important;
 		}
-		body:not(.lg\:is-home) #main-grid > * {
+		#main-grid > * {
 			grid-column: 1 / -1 !important;
 		}
 	}
