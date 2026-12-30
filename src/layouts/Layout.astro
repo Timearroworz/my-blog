@@ -86,7 +86,7 @@ const bannerOffset =
 
         <meta property="og:site_name" content={siteConfig.title} />
         <meta property="og:title" content={pageTitle || siteConfig.subtitle} />
-        <meta property="og:description" content={description || "FACE THE FEAR, BUILD THE FUTURE介"} />
+        <meta property="og:description" content={description || siteConfig.description} />
         {description && <meta property="og:description" content={description} />}
 		{setOGTypeArticle ? (
         <meta property="og:type" content="article" />
