@@ -39,19 +39,19 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		{
-			name: "HOME",
+			name: "Home",
 			url: "/",
 		},
 		{
-			name: "POSTS",
+			name: "Posts",
 			url: "/archive/",
 		},
 		{
-			name: "FRIENDS",
+			name: "Friends",
 			url: "/friends/",
 		},
 		{
-			name: "ABOUT",
+			name: "About",
 			url: "/about/",
 		},
 	],
