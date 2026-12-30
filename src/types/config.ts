@@ -1,7 +1,6 @@
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
 export type SiteConfig = {
-	export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	description?: string; // <-- 加上这一行
