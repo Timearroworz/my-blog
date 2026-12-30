@@ -1,9 +1,13 @@
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
 export type SiteConfig = {
+	export type SiteConfig = {
 	title: string;
 	subtitle: string;
-
+	description?: string; // <-- 加上这一行
+	lang: string; // 或原有的语言联合类型保持不变
+	// ... 其余保持不变
+};
 	lang:
 		| "en"
 		| "zh_CN"
