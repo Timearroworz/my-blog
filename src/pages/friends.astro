@@ -2,14 +2,14 @@
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 // 每行一条：网站名称 | 链接 | 右侧黑白标签（可不填） | 状态（可不填，如：暂时无法访问）
-// 页面上只显示名称和可选标签，不会在名称后面显示链接；行首加 # 可临时隐藏该条
+// 页面上不显示链接地址；只填链接时自动提取域名；行首加 # 可临时隐藏该条
 const rawFriends = `
 domato's blog | https://dmtblog.netlify.app/ | 番茄
 朝色 | https://blog.zhaose.cyou/
 # 失效站点写法示例：某站点 | https://example.com/ | 昵称 | 暂时无法访问
 `;
 
-// 这里放你自己的友链格式信息，把 favicon 换成实际的头像或网站图标链接
+// 把 favicon 换成实际的头像或网站图标链接；不需要的话直接删掉该行
 const myFriendInfo = `
 url: https://chrono-blog.vercel.app/
 name: Chrono 时箭
@@ -86,9 +86,8 @@ const friends: FriendItem[] = rawFriends
 		</p>
 
 		<ul class="list-none p-0 m-0 space-y-2.5">
-			{friends.map((friend, index) => {
+			{friends.map((friend) => {
 				const isOffline = Boolean(friend.status);
-				const isFilledDiamond = index % 2 === 0;
 
 				return (
 					<li class="flex items-start gap-2.5">
@@ -98,7 +97,7 @@ const friends: FriendItem[] = rawFriends
 						>
 							•
 						</span>
-						<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0 leading-[1.65]">
+						<div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 leading-[1.65]">
 							<a
 								href={friend.url}
 								target="_blank"
@@ -120,20 +119,9 @@ const friends: FriendItem[] = rawFriends
 							)}
 
 							{friend.tag && (
-								<>
-									<span
-										aria-hidden="true"
-										class:list={[
-											"inline-block w-[0.52em] h-[0.52em] rotate-45 shrink-0 mx-0.5",
-											isFilledDiamond
-												? "bg-black/75 dark:bg-white/75 border border-black/75 dark:border-white/75"
-												: "bg-transparent border border-black/65 dark:border-white/65",
-										]}
-									/>
-									<span class="text-[0.94em] px-1.5 py-[1px] rounded-[3px] leading-snug whitespace-nowrap border border-black/20 dark:border-white/25 bg-black/[0.04] dark:bg-white/[0.08] text-black/80 dark:text-white/85">
-										{friend.tag}
-									</span>
-								</>
+								<span class="text-[0.94em] px-1.5 py-[1px] rounded-[3px] leading-snug whitespace-nowrap border border-black/20 dark:border-white/25 bg-black/[0.04] dark:bg-white/[0.08] text-black/80 dark:text-white/85">
+									{friend.tag}
+								</span>
 							)}
 						</div>
 					</li>
@@ -143,7 +131,7 @@ const friends: FriendItem[] = rawFriends
 
 		<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10">
 			<p class="text-sm text-black/75 dark:text-white/75 mb-3">
-				如果需要我的友链格式的话请用这个：
+				如果需要我的友链格式的话：
 			</p>
 			<pre class="overflow-x-auto rounded-lg border border-black/15 dark:border-white/15 bg-black/[0.03] dark:bg-white/[0.05] px-4 py-3 text-sm font-mono leading-relaxed text-black/85 dark:text-white/85 m-0"><code>{myFriendInfo}</code></pre>
 		</div>
