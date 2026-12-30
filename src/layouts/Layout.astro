@@ -146,12 +146,21 @@ const bannerOffset =
 		<slot name="head"></slot>
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
-    <style is:global>
-	/* 打开文章页时，隐藏侧边栏的「分类」和「标签」卡片，保留个人资料卡 */
-	body:has(#post-container) #sidebar-sticky {
+<style is:global>
+	/* 打开文章页时，隐藏整个左侧边栏（个人资料、分类、标签） */
+	body:has(#post-container) #sidebar {
 		display: none !important;
 	}
-    </style>
+	/* 桌面端改为单列布局，防止文章正文被挤进左侧窄列或页脚产生多余列 */
+	@media (min-width: 1024px) {
+		body:has(#post-container) #main-grid {
+			grid-template-columns: minmax(0, 1fr) !important;
+		}
+		body:has(#post-container) #main-grid > * {
+			grid-column: 1 / -1 !important;
+		}
+	}
+</style>
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
