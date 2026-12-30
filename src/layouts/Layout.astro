@@ -147,16 +147,16 @@ const bannerOffset =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 <style is:global>
-	/* 打开文章页时，隐藏整个左侧边栏（个人资料、分类、标签） */
-	body:has(#post-container) #sidebar {
+	/* 仅首页保留左侧三张卡片；文章页、Posts、About、Friends 等非首页全部隐藏 */
+	body:not(.lg\:is-home) #sidebar {
 		display: none !important;
 	}
-	/* 桌面端改为单列布局，防止文章正文被挤进左侧窄列或页脚产生多余列 */
+	/* 桌面端改为单列布局，防止主内容被挤进左侧窄列或页脚错位 */
 	@media (min-width: 1024px) {
-		body:has(#post-container) #main-grid {
+		body:not(.lg\:is-home) #main-grid {
 			grid-template-columns: minmax(0, 1fr) !important;
 		}
-		body:has(#post-container) #main-grid > * {
+		body:not(.lg\:is-home) #main-grid > * {
 			grid-column: 1 / -1 !important;
 		}
 	}
