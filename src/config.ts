@@ -30,7 +30,9 @@ export const siteConfig: SiteConfig = {
 		depth: 2, // Maximum heading depth to show in the table, from 1 to 3
 	},
 	favicon: [
-		src: '/favicon.webp',    // Path of the favicon, relative to the /public directory
+		{
+			src: '/favicon.webp', // Path of the favicon, relative to the /public directory
+		},
 	],
 };
 
