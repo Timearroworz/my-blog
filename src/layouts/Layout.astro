@@ -147,11 +147,17 @@ const bannerOffset =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 <style is:global>
-	/* 仅首页保留左侧三张卡片；文章页、Posts、About、Friends 等非首页全部隐藏 */
+	/* 首页也隐藏「分类」和「标签」两张卡片（已移至 Posts 页） */
+	#sidebar-sticky,
+	widget-layout[data-id="categories"],
+	widget-layout[data-id="tags"] {
+		display: none !important;
+	}
+	/* 仅首页保留个人资料卡；文章页、Posts、About、Friends 等非首页隐藏整个侧边栏 */
 	body:not(.lg\:is-home) #sidebar {
 		display: none !important;
 	}
-	/* 桌面端改为单列布局，防止主内容被挤进左侧窄列或页脚错位 */
+	/* 桌面端非首页改为单列布局，防止主内容被挤进左侧窄列或页脚错位 */
 	@media (min-width: 1024px) {
 		body:not(.lg\:is-home) #main-grid {
 			grid-template-columns: minmax(0, 1fr) !important;
@@ -159,6 +165,41 @@ const bannerOffset =
 		body:not(.lg\:is-home) #main-grid > * {
 			grid-column: 1 / -1 !important;
 		}
+	}
+	/* Posts 页顶部的分类/标签筛选按钮样式 */
+	#posts-archive .archive-chip {
+		background-color: rgba(0, 0, 0, 0.04);
+		color: rgba(0, 0, 0, 0.72);
+	}
+	html.dark #posts-archive .archive-chip {
+		background-color: rgba(255, 255, 255, 0.07);
+		color: rgba(255, 255, 255, 0.75);
+	}
+	#posts-archive .archive-chip:hover {
+		background-color: rgba(0, 0, 0, 0.08);
+		color: var(--primary);
+	}
+	html.dark #posts-archive .archive-chip:hover {
+		background-color: rgba(255, 255, 255, 0.12);
+		color: var(--primary);
+	}
+	#posts-archive .archive-chip[data-active="true"],
+	html.dark #posts-archive .archive-chip[data-active="true"] {
+		background-color: var(--primary);
+		color: #fff;
+	}
+	#posts-archive .archive-chip-count {
+		background-color: rgba(0, 0, 0, 0.06);
+		color: rgba(0, 0, 0, 0.55);
+	}
+	html.dark #posts-archive .archive-chip-count {
+		background-color: rgba(255, 255, 255, 0.12);
+		color: rgba(255, 255, 255, 0.65);
+	}
+	#posts-archive .archive-chip[data-active="true"] .archive-chip-count,
+	html.dark #posts-archive .archive-chip[data-active="true"] .archive-chip-count {
+		background-color: rgba(255, 255, 255, 0.22);
+		color: #fff;
 	}
 </style>
 	</head>
