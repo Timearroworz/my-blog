@@ -47,65 +47,63 @@ const getPageUrl = (p: number) => {
 };
 ---
 
-{page.lastPage > 1 && (
-	<div
+<div
+	class:list={[
+		"flex flex-row items-center justify-center gap-6 font-mono text-sm py-4",
+		Astro.props.class,
+	]}
+	style={style}
+>
+	<!-- 上一页箭头 -->
+	<a
+		href={page.url.prev || ""}
+		aria-label={page.url.prev ? "Previous Page" : null}
 		class:list={[
-			"flex flex-row items-center justify-center gap-6 font-mono text-sm py-4",
-			Astro.props.class,
+			"transition-colors p-1",
+			page.url.prev
+				? "text-50 hover:text-[var(--primary)]"
+				: "text-30 opacity-30 pointer-events-none",
 		]}
-		style={style}
 	>
-		<!-- 上一页箭头 -->
-		<a
-			href={page.url.prev || ""}
-			aria-label={page.url.prev ? "Previous Page" : null}
-			class:list={[
-				"transition-colors p-1",
-				page.url.prev
-					? "text-50 hover:text-[var(--primary)]"
-					: "text-30 opacity-30 pointer-events-none",
-			]}
-		>
-			<Icon name="material-symbols:chevron-left-rounded" class="text-xl" />
-		</a>
+		<Icon name="material-symbols:chevron-left-rounded" class="text-xl" />
+	</a>
 
-		<!-- 纯数字页码 -->
-		<div class="flex flex-row items-center gap-5">
-			{pages.map((p) => {
-				if (p === HIDDEN) {
-					return <span class="text-30 select-none">···</span>;
-				}
-				if (p === page.currentPage) {
-					return (
-						<span class="text-[var(--primary)] font-bold border-b border-[var(--primary)] pb-0.5 leading-none">
-							{p}
-						</span>
-					);
-				}
+	<!-- 纯数字页码 -->
+	<div class="flex flex-row items-center gap-5">
+		{pages.map((p) => {
+			if (p === HIDDEN) {
+				return <span class="text-30 select-none">···</span>;
+			}
+			if (p === page.currentPage) {
 				return (
-					<a
-						href={url(getPageUrl(p))}
-						aria-label={`Page ${p}`}
-						class="text-50 hover:text-[var(--primary)] transition-colors pb-0.5 leading-none"
-					>
+					<span class="text-[var(--primary)] font-bold border-b border-[var(--primary)] pb-0.5 leading-none">
 						{p}
-					</a>
+					</span>
 				);
-			})}
-		</div>
-
-		<!-- 下一页箭头 -->
-		<a
-			href={page.url.next || ""}
-			aria-label={page.url.next ? "Next Page" : null}
-			class:list={[
-				"transition-colors p-1",
-				page.url.next
-					? "text-50 hover:text-[var(--primary)]"
-					: "text-30 opacity-30 pointer-events-none",
-			]}
-		>
-			<Icon name="material-symbols:chevron-right-rounded" class="text-xl" />
-		</a>
+			}
+			return (
+				<a
+					href={url(getPageUrl(p))}
+					aria-label={`Page ${p}`}
+					class="text-50 hover:text-[var(--primary)] transition-colors pb-0.5 leading-none"
+				>
+					{p}
+				</a>
+			);
+		})}
 	</div>
-)}
+
+	<!-- 下一页箭头 -->
+	<a
+		href={page.url.next || ""}
+		aria-label={page.url.next ? "Next Page" : null}
+		class:list={[
+			"transition-colors p-1",
+			page.url.next
+				? "text-50 hover:text-[var(--primary)]"
+				: "text-30 opacity-30 pointer-events-none",
+		]}
+	>
+		<Icon name="material-symbols:chevron-right-rounded" class="text-xl" />
+	</a>
+</div>
