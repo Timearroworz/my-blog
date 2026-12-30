@@ -8,7 +8,7 @@ import type {
 import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
-	title: "Rotspire Chronicle",
+	title: "Chrono Drift",
 	subtitle: "FACE THE FEAR, BUILD THE FUTURE",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
