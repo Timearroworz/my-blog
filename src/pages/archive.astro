@@ -13,6 +13,11 @@ interface PostEntry {
 	category: string;
 }
 
+interface CountItem {
+	name: string;
+	count: number;
+}
+
 const MONTHS = [
 	"Jan",
 	"Feb",
@@ -35,17 +40,43 @@ const postItems: PostEntry[] = posts
 		const d = new Date(post.data.published);
 		const slug =
 			"slug" in post && typeof post.slug === "string" ? post.slug : post.id;
+		const category =
+			typeof post.data.category === "string" ? post.data.category.trim() : "";
+		const tags = Array.isArray(post.data.tags)
+			? Array.from(
+					new Set(post.data.tags.map((t) => String(t).trim()).filter(Boolean)),
+				)
+			: [];
 		return {
 			date: d,
 			year: d.getUTCFullYear(),
 			labelDate: `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`,
 			title: post.data.title,
 			url: getPostUrlBySlug(slug),
-			tags: post.data.tags ?? [],
-			category: post.data.category ?? "",
+			tags,
+			category,
 		};
 	})
 	.sort((a, b) => b.date.getTime() - a.date.getTime());
+
+const categoryMap = new Map<string, number>();
+const tagMap = new Map<string, number>();
+for (const item of postItems) {
+	if (item.category) {
+		categoryMap.set(item.category, (categoryMap.get(item.category) ?? 0) + 1);
+	}
+	for (const tag of item.tags) {
+		tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1);
+	}
+}
+
+const sortCountItems = (map: Map<string, number>): CountItem[] =>
+	Array.from(map.entries())
+		.map(([name, count]) => ({ name, count }))
+		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+const categories = sortCountItems(categoryMap);
+const tags = sortCountItems(tagMap);
 
 const groupMap = new Map<number, PostEntry[]>();
 for (const item of postItems) {
@@ -61,13 +92,66 @@ const groups = Array.from(groupMap.entries())
 
 <MainGridLayout title="Posts" description="All posts ordered by date">
 	<div id="posts-archive" class="card-base px-6 sm:px-9 py-6">
-		<!-- 仅在从标签/分类链接跳转筛选时显示 -->
+		{(categories.length > 0 || tags.length > 0) && (
+			<div class="mb-7 pb-5 border-b border-black/10 dark:border-white/10 space-y-3.5">
+				{categories.length > 0 && (
+					<div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+						<span class="text-xs font-semibold uppercase tracking-wide text-black/45 dark:text-white/45 sm:w-20 sm:pt-1.5 shrink-0">
+							Categories
+						</span>
+						<div class="flex flex-wrap items-center gap-2 min-w-0">
+							{categories.map((cat) => (
+								<button
+									type="button"
+									data-filter-category={cat.name}
+									aria-pressed="false"
+									class="archive-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm transition-colors cursor-pointer"
+								>
+									<span>{cat.name}</span>
+									<span class="archive-chip-count text-xs px-1.5 py-0.5 rounded-md tabular-nums leading-none">
+										{cat.count}
+									</span>
+								</button>
+							))}
+						</div>
+					</div>
+				)}
+
+				{tags.length > 0 && (
+					<div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+						<span class="text-xs font-semibold uppercase tracking-wide text-black/45 dark:text-white/45 sm:w-20 sm:pt-1.5 shrink-0">
+							Tags
+						</span>
+						<div class="flex flex-wrap items-center gap-2 min-w-0">
+							{tags.map((tag) => (
+								<button
+									type="button"
+									data-filter-tag={tag.name}
+									aria-pressed="false"
+									class="archive-chip inline-flex items-center px-2.5 py-1 rounded-lg text-sm transition-colors cursor-pointer"
+								>
+									{tag.name}
+								</button>
+							))}
+						</div>
+					</div>
+				)}
+			</div>
+		)}
+
+		<!-- 选中筛选条件时显示 -->
 		<div
 			id="archive-filter-notice"
 			class="hidden items-center justify-between gap-2 text-xs px-3 py-1.5 mb-5 rounded-lg bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70"
 		>
 			<span id="archive-filter-text"></span>
-			<a href="/archive/" class="text-[var(--primary)] hover:underline shrink-0">Clear</a>
+			<button
+				type="button"
+				id="archive-filter-clear"
+				class="text-[var(--primary)] hover:underline shrink-0 cursor-pointer"
+			>
+				Clear
+			</button>
 		</div>
 
 		<div class="space-y-9">
@@ -107,86 +191,156 @@ const groups = Array.from(groupMap.entries())
 		>
 			No posts found.
 		</div>
+
+		<script is:inline>
+			(function () {
+				function getRoot() {
+					return document.getElementById("posts-archive");
+				}
+
+				function applyFilter() {
+					const root = getRoot();
+					if (!root) return;
+
+					const params = new URLSearchParams(window.location.search);
+					const urlTags = params.getAll("tag").filter(Boolean);
+					const urlCat = params.get("category") || "";
+					const uncategorized = params.has("uncategorized");
+
+					root.querySelectorAll("[data-filter-category]").forEach((btn) => {
+						const name = btn.getAttribute("data-filter-category") || "";
+						const active = !uncategorized && urlCat === name;
+						btn.setAttribute("data-active", String(active));
+						btn.setAttribute("aria-pressed", String(active));
+					});
+
+					root.querySelectorAll("[data-filter-tag]").forEach((btn) => {
+						const name = btn.getAttribute("data-filter-tag") || "";
+						const active = urlTags.includes(name);
+						btn.setAttribute("data-active", String(active));
+						btn.setAttribute("aria-pressed", String(active));
+					});
+
+					const notice = root.querySelector("#archive-filter-notice");
+					const noticeText = root.querySelector("#archive-filter-text");
+					if (notice && noticeText) {
+						const labels = [];
+						if (urlTags.length > 0) {
+							labels.push(`Tag: ${urlTags.map((t) => `#${t}`).join(", ")}`);
+						}
+						if (urlCat) labels.push(`Category: ${urlCat}`);
+						if (uncategorized) labels.push("Uncategorized");
+						if (labels.length > 0) {
+							noticeText.textContent = labels.join(" · ");
+							notice.classList.remove("hidden");
+							notice.classList.add("flex");
+						} else {
+							notice.classList.add("hidden");
+							notice.classList.remove("flex");
+						}
+					}
+
+					root.querySelectorAll("[data-year-group]").forEach((group) => {
+						let count = 0;
+
+						group.querySelectorAll("[data-archive-item]").forEach((el) => {
+							const itemTags = JSON.parse(el.getAttribute("data-tags") || "[]");
+							const itemCat = el.getAttribute("data-category") || "";
+
+							let match = true;
+							if (urlTags.length > 0) {
+								match = urlTags.every((t) => itemTags.includes(t));
+							}
+							if (match && urlCat) {
+								match = itemCat === urlCat;
+							}
+							if (match && uncategorized) {
+								match = itemCat === "";
+							}
+
+							el.classList.toggle("hidden", !match);
+							if (match) count++;
+						});
+
+						group.classList.toggle("hidden", count === 0);
+					});
+
+					const emptyEl = root.querySelector("#archive-empty");
+					if (emptyEl) {
+						const hasVisible =
+							root.querySelector("[data-year-group]:not(.hidden)") !== null;
+						emptyEl.classList.toggle("hidden", hasVisible);
+					}
+				}
+
+				function updateQuery(mutator) {
+					const url = new URL(window.location.href);
+					mutator(url.searchParams);
+					window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+					applyFilter();
+				}
+
+				function onClick(e) {
+					const target = e.target;
+					if (!(target instanceof Element)) return;
+					const root = getRoot();
+					if (!root || !root.contains(target)) return;
+
+					const catBtn = target.closest("[data-filter-category]");
+					if (catBtn) {
+						const name = catBtn.getAttribute("data-filter-category") || "";
+						updateQuery((params) => {
+							const current = params.get("category") || "";
+							params.delete("uncategorized");
+							if (current === name) {
+								params.delete("category");
+							} else {
+								params.set("category", name);
+							}
+						});
+						return;
+					}
+
+					const tagBtn = target.closest("[data-filter-tag]");
+					if (tagBtn) {
+						const name = tagBtn.getAttribute("data-filter-tag") || "";
+						updateQuery((params) => {
+							const current = params.getAll("tag").filter(Boolean);
+							const isOnlyThis = current.length === 1 && current[0] === name;
+							params.delete("tag");
+							if (!isOnlyThis) {
+								params.set("tag", name);
+							}
+						});
+						return;
+					}
+
+					if (target.closest("#archive-filter-clear")) {
+						updateQuery((params) => {
+							params.delete("category");
+							params.delete("tag");
+							params.delete("uncategorized");
+						});
+					}
+				}
+
+				if (!window.__postsArchiveInitialized) {
+					window.__postsArchiveInitialized = true;
+					document.addEventListener("click", onClick);
+					const bindSwup = () => {
+						if (window.swup && window.swup.hooks) {
+							window.swup.hooks.on("page:view", applyFilter);
+						}
+					};
+					if (window.swup && window.swup.hooks) {
+						bindSwup();
+					} else {
+						document.addEventListener("swup:enable", bindSwup);
+					}
+				}
+
+				applyFilter();
+			})();
+		</script>
 	</div>
 </MainGridLayout>
-
-<script is:inline>
-	(function () {
-		function applyFilter() {
-			const root = document.getElementById("posts-archive");
-			if (!root) return;
-
-			const params = new URLSearchParams(window.location.search);
-			const urlTags = params.getAll("tag").filter(Boolean);
-			const urlCat = params.get("category") || "";
-			const uncategorized = params.has("uncategorized");
-
-			const notice = root.querySelector("#archive-filter-notice");
-			const noticeText = root.querySelector("#archive-filter-text");
-			if (notice && noticeText) {
-				const labels = [];
-				if (urlTags.length > 0) {
-					labels.push(`Tag: ${urlTags.map((t) => `#${t}`).join(", ")}`);
-				}
-				if (urlCat) labels.push(`Category: ${urlCat}`);
-				if (uncategorized) labels.push("Uncategorized");
-				if (labels.length > 0) {
-					noticeText.textContent = labels.join(" · ");
-					notice.classList.remove("hidden");
-					notice.classList.add("flex");
-				} else {
-					notice.classList.add("hidden");
-					notice.classList.remove("flex");
-				}
-			}
-
-			root.querySelectorAll("[data-year-group]").forEach((group) => {
-				let count = 0;
-
-				group.querySelectorAll("[data-archive-item]").forEach((el) => {
-					const itemTags = JSON.parse(el.getAttribute("data-tags") || "[]");
-					const itemCat = el.getAttribute("data-category") || "";
-
-					let match = true;
-					if (urlTags.length > 0) {
-						match = urlTags.every((t) => itemTags.includes(t));
-					}
-					if (match && urlCat) {
-						match = itemCat === urlCat;
-					}
-					if (match && uncategorized) {
-						match = itemCat === "";
-					}
-
-					el.classList.toggle("hidden", !match);
-					if (match) count++;
-				});
-
-				group.classList.toggle("hidden", count === 0);
-			});
-
-			const emptyEl = root.querySelector("#archive-empty");
-			if (emptyEl) {
-				const hasVisible =
-					root.querySelector("[data-year-group]:not(.hidden)") !== null;
-				emptyEl.classList.toggle("hidden", hasVisible);
-			}
-		}
-
-		if (!window.__postsArchiveInitialized) {
-			window.__postsArchiveInitialized = true;
-			const bindSwup = () => {
-				if (window.swup && window.swup.hooks) {
-					window.swup.hooks.on("page:view", applyFilter);
-				}
-			};
-			if (window.swup && window.swup.hooks) {
-				bindSwup();
-			} else {
-				document.addEventListener("swup:enable", bindSwup);
-			}
-		}
-
-		applyFilter();
-	})();
-</script>
