@@ -31,7 +31,7 @@ export const siteConfig: SiteConfig = {
 	},
 	favicon: [
 		{
-			src: '/favicon.webp', // Path of the favicon, relative to the /public directory
+			src: '/favicon.jpg', // Path of the favicon, relative to the /public directory
 		},
 	],
 };
