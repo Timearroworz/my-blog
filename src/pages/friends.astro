@@ -58,29 +58,22 @@ const friends: FriendItem[] = rawFriends
 		<h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-5">
 			Friends
 		</h1>
-		<ul class="list-none p-0 m-0 divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+		<ul class="list-disc pl-5 space-y-2.5 text-black/80 dark:text-white/80">
 			{friends.map((friend) => (
 				<li>
 					<a
 						href={friend.url}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4 py-3 -mx-2 px-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors no-underline"
+						class="font-medium text-[var(--primary)] hover:underline underline-offset-4"
 					>
-						<span class="min-w-0 break-words leading-relaxed">
-							<span class="font-medium text-black/85 dark:text-white/85 group-hover:text-[var(--primary)] transition-colors">
-								{friend.name}
-							</span>
-							{friend.desc && (
-								<span class="text-sm text-black/45 dark:text-white/45 ml-2">
-									{friend.desc}
-								</span>
-							)}
-						</span>
-						<span class="text-sm text-black/40 dark:text-white/40 group-hover:text-[var(--primary)] transition-colors shrink-0">
-							{friend.name !== friend.displayUrl ? `${friend.displayUrl} ↗` : "↗"}
-						</span>
+						{friend.name}
 					</a>
+					{(friend.desc || friend.name !== friend.displayUrl) && (
+						<span class="text-sm text-black/50 dark:text-white/50 ml-1.5">
+							— {friend.desc || friend.displayUrl}
+						</span>
+					)}
 				</li>
 			))}
 		</ul>
