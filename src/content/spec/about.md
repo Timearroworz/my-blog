@@ -18,4 +18,4 @@
 
 ## 找到我
 
-如果你对某篇文章有想法，或者想说悄悄话，欢迎随时发邮件交流：`chrono@aster.cx`或通过主页侧边栏的telegram和matrix与我联系。
+如果你对某篇文章有想法，或者想说悄悄话，欢迎随时发邮件交流：`chrono@aster.cx`，也可以通过telegram或matrix与我联系。
