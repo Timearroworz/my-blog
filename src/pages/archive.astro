@@ -186,4 +186,207 @@ const groups = Array.from(groupMap.entries())
 		</div>
 
 		<div
-			id
+			id="archive-empty"
+			class="hidden py-10 text-center text-sm text-black/50 dark:text-white/50"
+		>
+			No posts found.
+		</div>
+
+		<script is:inline>
+			(function () {
+				function getRoot() {
+					return document.getElementById("posts-archive");
+				}
+
+				function applyFilter() {
+					const root = getRoot();
+					if (!root) return;
+
+					const params = new URLSearchParams(window.location.search);
+					const urlTags = params.getAll("tag").filter(Boolean);
+					const urlCat = params.get("category") || "";
+					const uncategorized = params.has("uncategorized");
+
+					root.querySelectorAll("[data-filter-category]").forEach((btn) => {
+						const name = btn.getAttribute("data-filter-category") || "";
+						const active = !uncategorized && urlCat === name;
+						btn.setAttribute("data-active", String(active));
+						btn.setAttribute("aria-pressed", String(active));
+					});
+
+					root.querySelectorAll("[data-filter-tag]").forEach((btn) => {
+						const name = btn.getAttribute("data-filter-tag") || "";
+						const active = urlTags.includes(name);
+						btn.setAttribute("data-active", String(active));
+						btn.setAttribute("aria-pressed", String(active));
+					});
+
+					const notice = root.querySelector("#archive-filter-notice");
+					const noticeText = root.querySelector("#archive-filter-text");
+					if (notice && noticeText) {
+						const labels = [];
+						if (urlTags.length > 0) {
+							labels.push(`Tag: ${urlTags.map((t) => `#${t}`).join(", ")}`);
+						}
+						if (urlCat) labels.push(`Category: ${urlCat}`);
+						if (uncategorized) labels.push("Uncategorized");
+						if (labels.length > 0) {
+							noticeText.textContent = labels.join(" · ");
+							notice.classList.remove("hidden");
+							notice.classList.add("flex");
+						} else {
+							notice.classList.add("hidden");
+							notice.classList.remove("flex");
+						}
+					}
+
+					root.querySelectorAll("[data-year-group]").forEach((group) => {
+						let count = 0;
+
+						group.querySelectorAll("[data-archive-item]").forEach((el) => {
+							const itemTags = JSON.parse(el.getAttribute("data-tags") || "[]");
+							const itemCat = el.getAttribute("data-category") || "";
+
+							let match = true;
+							if (urlTags.length > 0) {
+								match = urlTags.every((t) => itemTags.includes(t));
+							}
+							if (match && urlCat) {
+								match = itemCat === urlCat;
+							}
+							if (match && uncategorized) {
+								match = itemCat === "";
+							}
+
+							el.classList.toggle("hidden", !match);
+							if (match) count++;
+						});
+
+						group.classList.toggle("hidden", count === 0);
+					});
+
+					const emptyEl = root.querySelector("#archive-empty");
+					if (emptyEl) {
+						const hasVisible =
+							root.querySelector("[data-year-group]:not(.hidden)") !== null;
+						emptyEl.classList.toggle("hidden", hasVisible);
+					}
+				}
+
+				function updateQuery(mutator) {
+					const url = new URL(window.location.href);
+					mutator(url.searchParams);
+					window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+					applyFilter();
+				}
+
+				function onClick(e) {
+					const target = e.target;
+					if (!(target instanceof Element)) return;
+					const root = getRoot();
+					if (!root || !root.contains(target)) return;
+
+					const catBtn = target.closest("[data-filter-category]");
+					if (catBtn) {
+						const name = catBtn.getAttribute("data-filter-category") || "";
+						updateQuery((params) => {
+							const current = params.get("category") || "";
+							params.delete("uncategorized");
+							if (current === name) {
+								params.delete("category");
+							} else {
+								params.set("category", name);
+							}
+						});
+						return;
+					}
+
+					const tagBtn = target.closest("[data-filter-tag]");
+					if (tagBtn) {
+						const name = tagBtn.getAttribute("data-filter-tag") || "";
+						updateQuery((params) => {
+							const current = params.getAll("tag").filter(Boolean);
+							const isOnlyThis = current.length === 1 && current[0] === name;
+							params.delete("tag");
+							if (!isOnlyThis) {
+								params.set("tag", name);
+							}
+						});
+						return;
+					}
+
+					if (target.closest("#archive-filter-clear")) {
+						updateQuery((params) => {
+							params.delete("category");
+							params.delete("tag");
+							params.delete("uncategorized");
+						});
+					}
+				}
+
+				if (!window.__postsArchiveInitialized) {
+					window.__postsArchiveInitialized = true;
+					document.addEventListener("click", onClick);
+					const bindSwup = () => {
+						if (window.swup && window.swup.hooks) {
+							window.swup.hooks.on("page:view", applyFilter);
+						}
+					};
+					if (window.swup && window.swup.hooks) {
+						bindSwup();
+					} else {
+						document.addEventListener("swup:enable", bindSwup);
+					}
+				}
+
+				applyFilter();
+			})();
+		</script>
+	</div>
+
+	<style is:global>
+		#posts-archive .archive-chip {
+			background-color: transparent !important;
+			border: 1px solid rgba(0, 0, 0, 0.15) !important;
+			color: rgba(0, 0, 0, 0.7) !important;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+			font-size: 0.75rem !important;
+			padding: 0.25rem 0.7rem !important;
+			border-radius: 0.375rem !important;
+			transition: all 0.2s ease;
+		}
+
+		#posts-archive .archive-chip:hover {
+			border-color: rgba(0, 0, 0, 0.5) !important;
+			color: rgba(0, 0, 0, 0.95) !important;
+		}
+
+		#posts-archive .archive-chip[data-active="true"] {
+			background-color: transparent !important;
+			border-color: var(--primary) !important;
+			color: var(--primary) !important;
+			font-weight: 600;
+		}
+
+		:root.dark #posts-archive .archive-chip {
+			border-color: rgba(255, 255, 255, 0.2) !important;
+			color: rgba(255, 255, 255, 0.75) !important;
+		}
+
+		:root.dark #posts-archive .archive-chip:hover {
+			border-color: rgba(255, 255, 255, 0.6) !important;
+			color: rgba(255, 255, 255, 0.95) !important;
+		}
+
+		:root.dark #posts-archive .archive-chip[data-active="true"] {
+			border-color: rgba(255, 255, 255, 0.9) !important;
+			color: rgba(255, 255, 255, 0.95) !important;
+		}
+
+		#posts-archive .archive-chip-count {
+			background-color: transparent !important;
+			opacity: 0.6;
+			padding: 0 !important;
+		}
+	</style>
+</MainGridLayout>
