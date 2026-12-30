@@ -1,70 +1,89 @@
 ---
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
-interface Friend {
+// 每行一条：可以直接只贴链接，或按「名称 | 链接 | 简介」填写（简介可省略）
+const rawFriends = `
+domato's blog | https://dmtblog.netlify.app/ | 番茄的个人博客
+https://blog.zhaose.cyou/
+`;
+
+interface FriendItem {
 	name: string;
 	url: string;
 	desc: string;
-	avatar?: string;
+	displayUrl: string;
 }
 
-const friends: Friend[] = [
-	{
-		name: "domato's blog",
-	    url: "https://dmtblog.netlify.app/",
-	    avatar: "https://dmtblog.netlify.app/avatar_hu_106930ab837e588f.webp",
-	    desc: "番茄的个人博客",
-	},
-];
----
-<MainGridLayout title="友链" description="一些会常去看看的小站与同好">
-	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-		<div class="card-base z-10 px-9 py-6 relative w-full">
-			<h1 class="text-2xl font-bold mb-2 text-black/90 dark:text-white/90">友链</h1>
-			<p class="text-sm text-black/60 dark:text-white/60 mb-6">
-				随缘收录一些自己平时会打开看的小站。
-			</p>
+const normalizeUrl = (rawUrl: string): string => {
+	const trimmed = rawUrl.trim();
+	if (!trimmed) return "";
+	return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
 
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				{friends.map((friend) => (
-					<a
-						href={friend.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="group flex items-center gap-4 p-4 rounded-xl border border-black/10 dark:border-white/10 hover:border-[var(--primary)] transition-colors no-underline"
-					>
-						{friend.avatar ? (
-							<img
-								src={friend.avatar}
-								alt={friend.name}
-								loading="lazy"
-								class="w-12 h-12 rounded-full object-cover shrink-0"
-							/>
-						) : (
-							<div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70 font-bold">
-								{friend.name.slice(0, 1)}
+const getDisplayHost = (rawUrl: string): string => {
+	try {
+		return new URL(rawUrl).hostname.replace(/^www\./, "");
+	} catch {
+		return rawUrl;
+	}
+};
+
+const friends: FriendItem[] = rawFriends
+	.trim()
+	.split("\n")
+	.map((line) => line.trim())
+	.filter((line) => line && !line.startsWith("#"))
+	.map((line) => {
+		const parts = line.split("|").map((s) => s.trim());
+		if (parts.length === 1) {
+			const url = normalizeUrl(parts[0]);
+			const host = getDisplayHost(url);
+			return { name: host, url, desc: "", displayUrl: host };
+		}
+		const [name = "", rawUrl = "", desc = ""] = parts;
+		const url = normalizeUrl(rawUrl);
+		const host = getDisplayHost(url);
+		return {
+			name: name || host,
+			url,
+			desc,
+			displayUrl: host,
+		};
+	})
+	.filter((f) => Boolean(f.url));
+---
+
+<MainGridLayout title="Friends" description="Friend links">
+	<div class="card-base px-6 sm:px-9 py-6">
+		<h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-5">
+			Friends
+		</h1>
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+			{friends.map((friend) => (
+				<a
+					href={friend.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] hover:bg-black/[0.06] dark:hover:bg-white/[0.09] transition-colors no-underline"
+				>
+					<div class="min-w-0">
+						<div class="font-bold text-black/90 dark:text-white/90 group-hover:text-[var(--primary)] transition-colors truncate">
+							{friend.name}
+						</div>
+						{(friend.desc || friend.name !== friend.displayUrl) && (
+							<div class="text-sm text-black/50 dark:text-white/50 truncate mt-0.5">
+								{friend.desc || friend.displayUrl}
 							</div>
 						)}
-						<div class="min-w-0">
-							<div class="font-bold text-black/90 dark:text-white/90 group-hover:text-[var(--primary)] transition-colors truncate">
-								{friend.name}
-							</div>
-							<div class="text-sm text-black/60 dark:text-white/60 truncate mt-0.5">
-								{friend.desc}
-							</div>
-						</div>
-					</a>
-				))}
-			</div>
-
-			<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10 text-sm text-black/70 dark:text-white/70 space-y-2">
-				<h2 class="text-base font-bold text-black/90 dark:text-white/90">交换友链</h2>
-				<p>欢迎通过侧边栏的邮件或 Telegram / Matrix 联系，附上站点名称、链接、简介和头像地址即可。</p>
-				<p>
-					本站信息：<strong class="text-black/90 dark:text-white/90">Chrono Drift</strong> · Rotspire Chronicle ·{" "}
-					<code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-xs">https://chrono-blog.vercel.app/</code>
-				</p>
-			</div>
+					</div>
+					<span
+						aria-hidden="true"
+						class="text-black/30 dark:text-white/30 group-hover:text-[var(--primary)] transition-colors shrink-0 text-sm"
+					>
+						↗
+					</span>
+				</a>
+			))}
 		</div>
 	</div>
 </MainGridLayout>
