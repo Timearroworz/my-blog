@@ -5,7 +5,6 @@ import type {
 	ProfileConfig,
 	SiteConfig,
 } from "./types/config";
-import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Chrono Drift",
@@ -64,11 +63,11 @@ export const profileConfig: ProfileConfig = {
 	bio: "Face the Sin, Save the E.G.O.",
 	links: [
 		{
-		    name: "Email",
+			name: "Email",
 			icon: "fa6-solid:envelope",
 			url: "mailto:chrono@aster.cx",
 		},
-	    {
+		{
 			name: "Telegram",
 			icon: "fa6-brands:telegram",
 			url: "https://t.me/Timearrowbot",
