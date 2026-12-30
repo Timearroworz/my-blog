@@ -1,17 +1,27 @@
 ---
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
-// 每行一条：可以直接只贴链接，或按「名称 | 链接 | 简介」填写（简介可省略）
+// 每行一条：网站名称 | 链接 | 右侧黑白标签（可不填） | 状态（可不填，如：暂时无法访问）
+// 页面上只显示名称和可选标签，不会在名称后面显示链接；行首加 # 可临时隐藏该条
 const rawFriends = `
-domato's blog | https://dmtblog.netlify.app/ 
-朝色 | https://blog.zhaose.cyou/ 
+domato's blog | https://dmtblog.netlify.app/ | 番茄
+朝色 | https://blog.zhaose.cyou/
+# 失效站点写法示例：某站点 | https://example.com/ | 昵称 | 暂时无法访问
 `;
+
+// 这里放你自己的友链格式信息，把 favicon 换成实际的头像或网站图标链接
+const myFriendInfo = `
+url: https://chrono-blog.vercel.app/
+name: Chrono 时箭
+info: Face the Sin, Save the E.G.O.
+favicon: https://chrono-blog.vercel.app/_astro/avatar.NMjMc42__Z29AOdh.webp
+`.trim();
 
 interface FriendItem {
 	name: string;
 	url: string;
-	desc: string;
-	displayUrl: string;
+	tag: string;
+	status: string;
 }
 
 const normalizeUrl = (rawUrl: string): string => {
@@ -37,45 +47,105 @@ const friends: FriendItem[] = rawFriends
 		const parts = line.split("|").map((s) => s.trim());
 		if (parts.length === 1) {
 			const url = normalizeUrl(parts[0]);
-			const host = getDisplayHost(url);
-			return { name: host, url, desc: "", displayUrl: host };
+			return {
+				name: getDisplayHost(url),
+				url,
+				tag: "",
+				status: "",
+			};
 		}
-		const [name = "", rawUrl = "", desc = ""] = parts;
+		const [name = "", rawUrl = "", tag = "", status = ""] = parts;
 		const url = normalizeUrl(rawUrl);
-		const host = getDisplayHost(url);
 		return {
-			name: name || host,
+			name: name || getDisplayHost(url),
 			url,
-			desc,
-			displayUrl: host,
+			tag,
+			status,
 		};
 	})
 	.filter((f) => Boolean(f.url));
 ---
 
-<MainGridLayout title="Friends" description="Friend links">
+<MainGridLayout title="Friends" description="友情链接">
 	<div class="card-base px-6 sm:px-9 py-6">
-		<h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-5">
-			Friends
+		<h1 class="text-3xl font-bold tracking-tight text-black/85 dark:text-white/90">
+			友情链接
 		</h1>
-		<ul class="list-disc pl-5 space-y-2.5 text-black/80 dark:text-white/80">
-			{friends.map((friend) => (
-				<li>
-					<a
-						href={friend.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="font-medium text-[var(--primary)] hover:underline underline-offset-4"
-					>
-						{friend.name}
-					</a>
-					{(friend.desc || friend.name !== friend.displayUrl) && (
-						<span class="text-sm text-black/50 dark:text-white/50 ml-1.5">
-							— {friend.desc || friend.displayUrl}
+
+		<p class="mt-2.5 mb-6 text-sm font-semibold text-black/70 dark:text-white/75 flex items-center gap-1.5">
+			<span>来交换友链吧</span>
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 12 12"
+				class="w-3.5 h-3.5 text-black/75 dark:text-white/75 shrink-0"
+				fill="currentColor"
+			>
+				<rect x="0.5" y="0.5" width="4" height="4" />
+				<rect x="4.5" y="4.5" width="6.5" height="6.5" />
+			</svg>
+		</p>
+
+		<ul class="list-none p-0 m-0 space-y-2.5">
+			{friends.map((friend, index) => {
+				const isOffline = Boolean(friend.status);
+				const isFilledDiamond = index % 2 === 0;
+
+				return (
+					<li class="flex items-start gap-2.5">
+						<span
+							aria-hidden="true"
+							class="text-black/60 dark:text-white/55 leading-[1.65] select-none shrink-0"
+						>
+							•
 						</span>
-					)}
-				</li>
-			))}
+						<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0 leading-[1.65]">
+							<a
+								href={friend.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class:list={[
+									"transition-colors break-words underline-offset-4",
+									isOffline
+										? "text-black/35 dark:text-white/35 line-through decoration-black/35 dark:decoration-white/35 hover:text-black/55 dark:hover:text-white/55"
+										: "text-black/90 dark:text-white/90 hover:opacity-65 hover:underline",
+								]}
+							>
+								{friend.name}
+							</a>
+
+							{isOffline && (
+								<span class="text-xs px-1.5 py-[1px] rounded-[4px] border border-black/25 dark:border-white/25 text-black/45 dark:text-white/45 leading-tight whitespace-nowrap">
+									{friend.status}
+								</span>
+							)}
+
+							{friend.tag && (
+								<>
+									<span
+										aria-hidden="true"
+										class:list={[
+											"inline-block w-[0.52em] h-[0.52em] rotate-45 shrink-0 mx-0.5",
+											isFilledDiamond
+												? "bg-black/75 dark:bg-white/75 border border-black/75 dark:border-white/75"
+												: "bg-transparent border border-black/65 dark:border-white/65",
+										]}
+									/>
+									<span class="text-[0.94em] px-1.5 py-[1px] rounded-[3px] leading-snug whitespace-nowrap border border-black/20 dark:border-white/25 bg-black/[0.04] dark:bg-white/[0.08] text-black/80 dark:text-white/85">
+										{friend.tag}
+									</span>
+								</>
+							)}
+						</div>
+					</li>
+				);
+			})}
 		</ul>
+
+		<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10">
+			<p class="text-sm text-black/75 dark:text-white/75 mb-3">
+				如果需要我的友链格式的话请用这个：
+			</p>
+			<pre class="overflow-x-auto rounded-lg border border-black/15 dark:border-white/15 bg-black/[0.03] dark:bg-white/[0.05] px-4 py-3 text-sm font-mono leading-relaxed text-black/85 dark:text-white/85 m-0"><code>{myFriendInfo}</code></pre>
+		</div>
 	</div>
 </MainGridLayout>
